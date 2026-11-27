@@ -64,13 +64,13 @@ volumes:
     driver: local
     driver_opts:
       type: none
-      device: /home/bla/data/mariadb
+      device: /home/bstorck/data/mariadb
       o: bind
   wordpress_files:
     driver: local
     driver_opts:
       type: none
-      device: /home/bla/data/wordpress
+      device: /home/bstorck/data/wordpress
       o: bind
 
 secrets:
