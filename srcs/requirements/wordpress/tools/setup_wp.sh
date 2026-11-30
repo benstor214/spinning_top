@@ -45,12 +45,14 @@ if ! wp_as_www core is-installed 2>/dev/null; then
         wp_as_www core download
     fi
 
-    echo "Creating wp-config.php..."
-    wp_as_www config create \
-        --dbname=wordpress \
-        --dbuser="${MYSQL_USER}" \
-        --dbpass="${DB_PASSWORD}" \
-        --dbhost=mariadb
+	if [ ! -f "${WP_PATH}/wp-config.php" ]; then
+		echo "Creating wp-config.php..."
+		wp_as_www config create \
+		    --dbname=wordpress \
+		    --dbuser="${MYSQL_USER}" \
+		    --dbpass="${DB_PASSWORD}" \
+		    --dbhost=mariadb
+	fi
 
     echo "Installing WordPress..."
     wp_as_www core install \
