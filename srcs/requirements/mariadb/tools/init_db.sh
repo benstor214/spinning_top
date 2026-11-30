@@ -60,8 +60,7 @@ if [ ! -f "$MARKER" ]; then
 
     echo "Running bootstrap SQL..."
     mariadbd --user=mysql --bootstrap << EOF
-DELETE FROM mysql.user WHERE User = '';
-DELETE FROM mysql.user WHERE User = 'root' AND Host <> 'localhost';
+FLUSH PRIVILEGES;
 CREATE DATABASE IF NOT EXISTS wordpress;
 CREATE USER IF NOT EXISTS '${MYSQL_USER}'@'%' IDENTIFIED BY '${DB_PASSWORD}';
 GRANT ALL PRIVILEGES ON wordpress.* TO '${MYSQL_USER}'@'%';

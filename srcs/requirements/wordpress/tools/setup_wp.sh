@@ -2,7 +2,6 @@
 set -e
 
 : "${MYSQL_USER:?MYSQL_USER is not set}"
-: "${MYSQL_DATABASE:?MYSQL_DATABASE is not set}"
 : "${DOMAIN_NAME:?DOMAIN_NAME is not set}"
 : "${WP_ADMIN_USER:?WP_ADMIN_USER is not set}"
 : "${WP_USER:?WP_USER is not set}"
@@ -32,7 +31,7 @@ echo "Waiting for MariaDB..."
 until mysqladmin ping -h mariadb --silent 2>/dev/null; do
     sleep 2
 done
-until MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -u "${MYSQL_USER}" "${MYSQL_DATABASE}" -e "SELECT 1" >/dev/null 2>&1; do
+until MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -u "${MYSQL_USER}" wordpress -e "SELECT 1" >/dev/null 2>&1; do
     sleep 2
 done
 echo "MariaDB is ready."
@@ -48,7 +47,7 @@ if ! wp_as_www core is-installed 2>/dev/null; then
 
     echo "Creating wp-config.php..."
     wp_as_www config create \
-        --dbname="${MYSQL_DATABASE}" \
+        --dbname=wordpress \
         --dbuser="${MYSQL_USER}" \
         --dbpass="${DB_PASSWORD}" \
         --dbhost=mariadb
