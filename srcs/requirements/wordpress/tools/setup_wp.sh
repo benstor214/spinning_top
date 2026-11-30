@@ -1,14 +1,14 @@
 #!/bin/bash
 set -e
 
-: "${MYSQL_USER:?MYSQL_USER is not set}"
 : "${DOMAIN_NAME:?DOMAIN_NAME is not set}"
+: "${MYSQL_USER:?MYSQL_USER is not set}"
 : "${WP_ADMIN_USER:?WP_ADMIN_USER is not set}"
 : "${WP_USER:?WP_USER is not set}"
 
-DB_PASSWORD=$(cat /run/secrets/db_password)
-WP_ADMIN_PASSWORD=$(cat /run/secrets/wp_admin_password)
-WP_USER_PASSWORD=$(cat /run/secrets/wp_user_password)
+DB_PASSWORD=$(tr -d '\n' < /run/secrets/db_password)
+WP_ADMIN_PASSWORD=$(tr -d '\n' < /run/secrets/wp_admin_password)
+WP_USER_PASSWORD=$(tr -d '\n' < /run/secrets/wp_user_password)
 
 if echo "${WP_ADMIN_USER}" | grep -qi "admin"; then
     echo "Error: WP_ADMIN_USER ('${WP_ADMIN_USER}') must not contain 'admin'." >&2
