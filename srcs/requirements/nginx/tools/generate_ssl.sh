@@ -1,23 +1,20 @@
 #!/bin/bash
-set -e
+set -eu
 
 : "${DOMAIN_NAME:?DOMAIN_NAME is not set}"
 
-SSL_DIR="/etc/nginx/ssl"
-mkdir -p "${SSL_DIR}"
+CERTIFICATES="/etc/nginx/ssl"
+mkdir -p "${CERTIFICATES}"
 
-if [ ! -f "${SSL_DIR}/inception.crt" ] || [ ! -f "${SSL_DIR}/inception.key" ]; then
-	echo "Generating SSL certificate..."
+if [ ! -f "${CERTIFICATES}/inception.crt" ] || [ ! -f "${CERTIFICATES}/inception.key" ]; then
 	openssl req -x509 -nodes \
 		-newkey	rsa:2048 \
-		-keyout	"${SSL_DIR}/inception.key" \
-		-out	"${SSL_DIR}/inception.crt" \
-		-days	365 \
+		-keyout	"${CERTIFICATES}/inception.key" \
+		-out	"${CERTIFICATES}/inception.crt" \
 		-subj	"/C=FR/ST=IDF/L=Paris/O=42/CN=${DOMAIN_NAME}" \
-		-addext	"subjectAltName=DNS:${DOMAIN_NAME}"
+		-addext	"subjectAltName=DNS:${DOMAIN_NAME}" \
+		-days	365
 	chmod 600 "${SSL_DIR}/inception.key"
-	echo "Certificate was generated."
 fi
 
-echo "Starting NGINX..."
 exec nginx -g "daemon off;"
