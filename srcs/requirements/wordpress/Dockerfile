@@ -14,12 +14,12 @@ FROM debian:bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
 	ca-certificates \
-	php8.2-fpm \
-	php8.2-cli \
-	php8.2-mysql \
-	php8.2-curl \
-	php8.2-gd \
 	wget \
+	php8.2-gd \
+	php8.2-cli \
+	php8.2-fpm \
+	php8.2-curl \
+	php8.2-mysql \
 	default-mysql-client \
 	&& rm -rf /var/lib/apt/lists/*
 
@@ -36,9 +36,9 @@ RUN wget -q -O /tmp/wp-cli.phar "https://github.com/wp-cli/wp-cli/releases/downl
 	&& rm -f /tmp/wp-cli.phar
 
 COPY conf/www.conf /etc/php/8.2/fpm/pool.d/www.conf
-COPY tools/setup_wp.sh /usr/local/bin/setup_wp.sh
+COPY tools/wordpress.sh /usr/local/bin/wordpress.sh
 
-RUN chmod +x /usr/local/bin/setup_wp.sh \
+RUN chmod +x /usr/local/bin/wordpress.sh \
 	&& mkdir -p /var/www/html /run/php \
 	&& chown -R www-data:www-data /var/www/html
 
@@ -46,4 +46,4 @@ RUN chmod +x /usr/local/bin/setup_wp.sh \
 EXPOSE 9000
 
 # Runs the setup script at container start, which ends by starting php-fpm
-ENTRYPOINT ["/usr/local/bin/setup_wp.sh"]
+ENTRYPOINT ["/usr/local/bin/wordpress.sh"]

@@ -11,7 +11,7 @@ WP_ADMIN_PASSWORD=$(tr -d '\n' < /run/secrets/wp_admin_password)
 WP_USER_PASSWORD=$(tr -d '\n' < /run/secrets/wp_user_password)
 
 if echo "${WP_ADMIN_USER}" | grep -qi "admin"; then
-	echo "Denied: wordpress super user must not contain 'admin'." >&2
+	echo "Denied: wordpress superuser must not contain 'admin'." >&2
 	exit 1
 fi
 

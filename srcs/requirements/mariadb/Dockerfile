@@ -22,10 +22,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 		/etc/mysql/mariadb.conf.d/50-server.cnf
 
 COPY conf/my.cnf /etc/mysql/conf.d/my.cnf
-COPY tools/init_db.sh /usr/local/bin/init_db.sh
+COPY tools/mariadb.sh /usr/local/bin/mariadb.sh
 
-RUN chmod +x /usr/local/bin/init_db.sh
+RUN chmod +x /usr/local/bin/mariadb.sh
 
 EXPOSE 3306
 
-ENTRYPOINT ["/usr/local/bin/init_db.sh"]
+ENTRYPOINT ["/usr/local/bin/mariadb.sh"]
