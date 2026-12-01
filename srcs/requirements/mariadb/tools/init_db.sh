@@ -24,8 +24,8 @@ validate_password() {
 		echo "Denied: $label contains control characters." >&2
 		exit 1
 	fi
-	if [[ "$pw" == *[\\\'\"]* ]]; then
-		echo "Denied: $label must not contain backslashes or quotes." >&2
+	if [[ "$pw" == *[\\\'\"\$\`]* ]]; then
+		echo "Denied: $label must not contain backslashes, quotes, dollar signs, or backticks." >&2
 		exit 1
 	fi
 }

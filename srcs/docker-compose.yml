@@ -37,8 +37,14 @@ services:
     depends_on:
       mariadb:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':</dev/tcp/127.0.0.1/9000' 2>/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
     restart: unless-stopped
-  
+
   nginx:
     build: ./requirements/nginx
     image: nginx
@@ -48,11 +54,12 @@ services:
     networks:
       - inception
     volumes:
-      - wordpress_files:/var/www/html
+      - wordpress_files:/var/www/html:ro
     env_file:
       - .env
     depends_on:
-      - wordpress
+      wordpress:
+        condition: service_healthy
     restart: unless-stopped
 
 networks:

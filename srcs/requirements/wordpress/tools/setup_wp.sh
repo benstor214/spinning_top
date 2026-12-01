@@ -27,14 +27,29 @@ wp_as_www() {
 	su -s /bin/sh www-data -c "cd ${WP_PATH} && wp $(printf '%q ' "$@")"
 }
 
-echo "Waiting..."
-until mysqladmin ping -h mariadb --silent 2>/dev/null; do
-	sleep 2
-done
-until MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -u "${MYSQL_USER}" wordpress -e "SELECT 1" >/dev/null 2>&1; do
-	sleep 2
-done
-echo "Success."
+wait_for() {
+	local attempts=30
+	until "$@" >/dev/null 2>&1; do
+		attempts=$((attempts - 1))
+		if [ "${attempts}" -le 0 ]; then
+			echo "Error: timed out waiting for MariaDB." >&2
+			exit 1
+		fi
+		sleep 2
+	done
+}
+
+wait_for mysqladmin ping -h mariadb --silent
+wait_for env MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -u "${MYSQL_USER}" wordpress -e "SELECT 1"
+
+# echo "Waiting..."
+# until mysqladmin ping -h mariadb --silent 2>/dev/null; do
+# 	sleep 2
+# done
+# until MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -u "${MYSQL_USER}" wordpress -e "SELECT 1" >/dev/null 2>&1; do
+# 	sleep 2
+# done
+# echo "Success."
 
 # Ownership must be set before www-data writes into the directory
 chown -R www-data:www-data "${WP_PATH}"
