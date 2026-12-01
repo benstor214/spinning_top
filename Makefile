@@ -13,30 +13,33 @@
 all: up
 
 up:
-	@echo "-- Building Containers --"
-	@mkdir -p /home/${USER}/data/wordpress
+	@echo "Creating directory tree..."
 	@mkdir -p /home/${USER}/data/mariadb
+	@mkdir -p /home/${USER}/data/wordpress
+	@echo "Docker compose..."
 	@docker compose -f srcs/docker-compose.yml up --build -d
 
 down:
-	@echo "-- The Containers Are Gooooone --"
+	@echo "Now you see me..."
 	@docker compose -f srcs/docker-compose.yml down
+	@echo "...now you don't!"
 
 re: fclean all
 
 # Debug purposes
 list: 
-	@echo "-- Docker Image List --"
+	@echo "Docker Images:"
 	@docker image list
 
 clean:
-	@echo "-- Boom boom --"
+	@echo "Nuking it from the orbit!"
 	@docker compose -f srcs/docker-compose.yml down -v
 
 # System prune is basically a NUCLEAR cleanup of docker's objects
 fclean: clean
-	@sudo rm -rf /home/${USER}/data/mariadb
+	@echo "Cleaning directory tree..."
 	@sudo rm -rf /home/${USER}/data/wordpress
+	@sudo rm -rf /home/${USER}/data/mariadb
 	@sudo rm -rf /home/${USER}/data
 	@docker system prune -af 
 
