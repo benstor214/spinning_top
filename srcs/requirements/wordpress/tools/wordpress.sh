@@ -3,6 +3,7 @@ set -euo pipefail
 
 : "${DOMAIN_NAME:?DOMAIN_NAME is not set}"
 : "${MYSQL_USER:?MYSQL_USER is not set}"
+: "${MYSQL_PORT:?MYSQL_PORT is not set}"
 : "${WP_ADMIN_USER:?WP_ADMIN_USER is not set}"
 : "${WP_USER:?WP_USER is not set}"
 
@@ -25,6 +26,7 @@ WP_PATH="/var/www/html"
 # Run WP-CLI as www-data. printf %q quotes each argument safely.
 wp_as_www() {
 	su -s /bin/sh www-data -c "cd ${WP_PATH} && wp $(printf '%q ' "$@")"
+	# runuser -u www-data -- wp --path="${WP_PATH}" "$@"
 }
 
 wait_for() {
@@ -39,8 +41,10 @@ wait_for() {
 	done
 }
 
-wait_for mysqladmin ping -h mariadb --silent
-wait_for env MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -u "${MYSQL_USER}" wordpress -e "SELECT 1"
+#wait_for mysqladmin ping -h mariadb --silent
+wait_for mysqladmin ping -h mariadb -P "${MYSQL_PORT}" --silent
+#wait_for env MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -u "${MYSQL_USER}" wordpress -e "SELECT 1"
+wait_for env MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -P "${MYSQL_PORT}" -u "${MYSQL_USER}" wordpress -e "SELECT 1"
 
 # echo "Waiting..."
 # until mysqladmin ping -h mariadb --silent 2>/dev/null; do
@@ -64,7 +68,8 @@ if ! wp_as_www core is-installed 2>/dev/null; then
 			--dbname=wordpress \
 			--dbuser="${MYSQL_USER}" \
 			--dbpass="${DB_PASSWORD}" \
-			--dbhost=mariadb
+			#--dbhost=mariadb
+			--dbhost="mariadb:${MYSQL_PORT}"
 	fi
 
 	wp_as_www core install \

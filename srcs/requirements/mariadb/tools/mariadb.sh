@@ -2,6 +2,7 @@
 set -euo pipefail
 
 : "${MYSQL_USER:?MYSQL_USER is not set}"
+: "${MYSQL_PORT:?MYSQL_PORT is not set}"
 
 DB_PASSWORD=$(tr -d '\n' < /run/secrets/db_password)
 DB_ROOT_PASSWORD=$(tr -d '\n' < /run/secrets/db_root_password)
@@ -70,4 +71,5 @@ else
 	echo "Database already initialized, skipping init."
 fi
 
-exec mariadbd --user=mysql
+#exec mariadbd --user=mysql
+exec mariadbd --user=mysql --port="${MYSQL_PORT}"

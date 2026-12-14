@@ -48,6 +48,8 @@ services:
       - db_data:/var/lib/mysql
     env_file:
       - .env
+    args:
+      MYSQL_PORT: ${MYSQL_PORT}
     secrets:
       - db_password
       - db_root_password
