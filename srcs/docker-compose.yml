@@ -1,7 +1,46 @@
+networks:
+
+  inception:
+    driver: bridge
+
+volumes:
+
+  db_data:
+    driver: local
+    driver_opts:
+      type: none
+      device: /home/${LOGIN}/data/mariadb
+      o: bind
+
+  wordpress_files:
+    driver: local
+    driver_opts:
+      type: none
+      device: /home/${LOGIN}/data/wordpress
+      o: bind
+
 services:
+
+  nginx:
+    build: ./requirements/nginx
+    image: nginx # Naming the image manually
+    container_name: nginx
+    ports:
+      - "443:443"
+    networks:
+      - inception
+    volumes:
+      - wordpress_files:/var/www/html:ro
+    env_file:
+      - .env
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    restart: unless-stopped # Reboot if the container crashes
+
   mariadb:
     build: ./requirements/mariadb
-    image: mariadb # Naming the image manually
+    image: mariadb
     container_name: mariadb
     networks:
       - inception
@@ -18,7 +57,7 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
-    restart: unless-stopped # Reboot if the container crashes
+    restart: unless-stopped
 
   wordpress:
     build: ./requirements/wordpress
@@ -45,42 +84,8 @@ services:
       start_period: 60s
     restart: unless-stopped
 
-  nginx:
-    build: ./requirements/nginx
-    image: nginx
-    container_name: nginx
-    ports:
-      - "443:443"
-    networks:
-      - inception
-    volumes:
-      - wordpress_files:/var/www/html:ro
-    env_file:
-      - .env
-    depends_on:
-      wordpress:
-        condition: service_healthy
-    restart: unless-stopped
-
-networks:
-  inception:
-    driver: bridge
-
-volumes:
-  db_data:
-    driver: local
-    driver_opts:
-      type: none
-      device: /home/${LOGIN}/data/mariadb
-      o: bind
-  wordpress_files:
-    driver: local
-    driver_opts:
-      type: none
-      device: /home/${LOGIN}/data/wordpress
-      o: bind
-
 secrets:
+
   db_password:
     file: ../secrets/db_password.txt
   db_root_password:

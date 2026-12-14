@@ -1,4 +1,25 @@
+## Setting up virtual machine
+
+# Retrieving debian ISO file
+Get debian "bookworm" LTS (12.15.0) from
+https://cdimage.debian.org/mirror/cdimage/archive/12.15.0/amd64/iso-cd/debian-12.15.0-amd64-netinst.iso
+
+# Creating VM
+Open Oracle VirtualBox and click "Add new".
+Indicate the path to the ISO-file downloaded before and choose "Unattented installation".
+Provide a username and password for the debian user account.
+
 ## Pre-installation
+
+# Add user to sudoers
+
+Switch to root:
+```bash
+  su
+  nano /etc/sudoers
+```
+Add the following line:
+username     ALL=(ALL:ALL)
 
 # Remove old docker packages (extra pre-caution) 
 ```bash
@@ -9,10 +30,10 @@ Should report:
   dpkg: no packages found matching...
 ```
 
+## Set up Docker's apt repository
+
 Open https://docs.docker.com/engine/install/debian/#install-using-the-repository
 or follow this guide:
-
-## Set up Docker's apt repository
 
 # Add Docker's official GPG key:
 ```bash
@@ -75,3 +96,8 @@ sudo usermod -aG docker $USER
 ```
 Restart the virtual machine
 
+# test if you can connect to maridb database
+# sudo docker exec -it mariadb mariadb --user tblaase -proot
+# SHOW DATABASES;
+# USE wordpress;
+# SHOW TABLES

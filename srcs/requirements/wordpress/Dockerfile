@@ -12,6 +12,9 @@
 
 FROM debian:bookworm
 
+# Port used by php-fpm, reachable by NGINX over the Docker network only
+EXPOSE 9000
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
 	ca-certificates \
 	wget \
@@ -41,9 +44,6 @@ COPY tools/wordpress.sh /usr/local/bin/wordpress.sh
 RUN chmod +x /usr/local/bin/wordpress.sh \
 	&& mkdir -p /var/www/html /run/php \
 	&& chown -R www-data:www-data /var/www/html
-
-# Port used by php-fpm, reachable by NGINX over the Docker network only
-EXPOSE 9000
 
 # Runs the setup script at container start, which ends by starting php-fpm
 ENTRYPOINT ["/usr/local/bin/wordpress.sh"]

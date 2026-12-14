@@ -12,6 +12,8 @@
 
 FROM debian:bookworm
 
+EXPOSE 3306
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
 	mariadb-server \
 	&& rm -rf /var/lib/apt/lists/* \
@@ -25,7 +27,5 @@ COPY conf/my.cnf /etc/mysql/conf.d/my.cnf
 COPY tools/mariadb.sh /usr/local/bin/mariadb.sh
 
 RUN chmod +x /usr/local/bin/mariadb.sh
-
-EXPOSE 3306
 
 ENTRYPOINT ["/usr/local/bin/mariadb.sh"]

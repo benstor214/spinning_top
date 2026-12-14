@@ -12,9 +12,11 @@
 
 FROM debian:bookworm
 
+EXPOSE 443
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
-	nginx \
 	openssl \
+	nginx \
 	&& rm -rf /var/lib/apt/lists/*
 
 COPY conf/nginx.conf /etc/nginx/sites-available/inception
@@ -24,7 +26,5 @@ RUN chmod +x /usr/local/bin/nginx.sh \
 	&& ln -s /etc/nginx/sites-available/inception \
 			 /etc/nginx/sites-enabled/inception \
 	&& rm /etc/nginx/sites-enabled/default
-
-EXPOSE 443
 
 ENTRYPOINT ["/usr/local/bin/nginx.sh"]
