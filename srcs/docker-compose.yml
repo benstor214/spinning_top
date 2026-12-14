@@ -39,7 +39,7 @@ services:
     restart: unless-stopped # Reboot if the container crashes
 
   mariadb:
-    build: ./requirements/mariadb
+    build:
       context: ./requirements/mariadb
       args:
         MYSQL_PORT: ${MYSQL_PORT}
