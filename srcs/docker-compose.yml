@@ -40,6 +40,7 @@ services:
 
   mariadb:
     build: ./requirements/mariadb
+      context: ./requirements/mariadb
       args:
         MYSQL_PORT: ${MYSQL_PORT}
     image: mariadb
