@@ -26,7 +26,6 @@ down:
 
 re: fclean all
 
-# Debug purposes
 list:
 	@echo "Docker Images:"
 	@docker image list
@@ -35,7 +34,6 @@ clean:
 	@echo "Nuking it from the orbit!"
 	@docker compose --file srcs/docker-compose.yml down --volumes
 
-# System prune is basically a NUCLEAR cleanup of docker's objects
 fclean: clean
 	@echo "Cleaning directory tree..."
 	@sudo rm -rf /home/${USER}/data/wordpress
