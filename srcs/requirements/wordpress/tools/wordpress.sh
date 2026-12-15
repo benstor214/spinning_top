@@ -53,7 +53,8 @@ wait_for() {
 }
 
 #wait_for mysqladmin ping -h mariadb --silent
-wait_for mysqladmin ping -h mariadb -P "${MYSQL_PORT}" --silent
+#wait_for mysqladmin ping -h mariadb -P "${MYSQL_PORT}" --silent
+wait_for env MYSQL_PWD="${DB_PASSWORD}" mysqladmin ping -h mariadb -P "${MYSQL_PORT}" -u "${MYSQL_USER}" --silent
 #wait_for env MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -u "${MYSQL_USER}" wordpress -e "SELECT 1"
 wait_for env MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -P "${MYSQL_PORT}" -u "${MYSQL_USER}" wordpress -e "SELECT 1"
 
