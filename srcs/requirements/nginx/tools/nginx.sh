@@ -25,7 +25,7 @@ if [ ! -f "${CERTIFICATES}/inception.crt" ] || [ ! -f "${CERTIFICATES}/inception
 		-subj	"/C=FR/ST=IDF/L=Paris/O=42/CN=${DOMAIN_NAME}" \
 		-addext	"subjectAltName=DNS:${DOMAIN_NAME}" \
 		-days	365
-	chmod 600 "${SSL_DIR}/inception.key"
+	chmod 600 "${CERTIFICATES}/inception.key"
 fi
 
 exec nginx -g "daemon off;"

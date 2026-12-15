@@ -40,8 +40,9 @@ COPY conf/www.conf /etc/php/8.2/fpm/pool.d/www.conf
 COPY tools/wordpress.sh /usr/local/bin/wordpress.sh
 
 RUN chmod +x /usr/local/bin/wordpress.sh \
-	&& mkdir -p /var/www/html /run/php \
-	&& chown -R www-data:www-data /var/www/html
+	&& mkdir -p /var/www/html /var/www/.wp-cli/cache /run/php \
+	&& chown -R www-data:www-data /var/www/html \
+	&& chown -R www-data:www-data /var/www/.wp-cli
 
 # Runs the setup script at container start, which ends by starting php-fpm
 ENTRYPOINT ["/usr/local/bin/wordpress.sh"]
