@@ -31,8 +31,6 @@ services:
       - inception
     volumes:
       - wordpress_files:/var/www/html:ro
-    environment:
-      - WP_PORT=${WP_PORT}
     env_file:
       - .env
     depends_on:
@@ -65,15 +63,16 @@ services:
     restart: unless-stopped
 
   wordpress:
-    build: ./requirements/wordpress
+    build:
+      context: ./requirements/wordpress
+      args:
+        WP_PORT: ${WP_PORT}
     image: wordpress
     container_name: wordpress
     networks:
       - inception
     volumes:
       - wordpress_files:/var/www/html
-    environment:
-      - WP_PORT=${WP_PORT}
     env_file:
       - .env
     secrets:

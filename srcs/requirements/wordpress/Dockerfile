@@ -13,7 +13,8 @@
 FROM debian:bookworm
 
 # Port used by php-fpm, reachable by NGINX over the Docker network only
-EXPOSE 9000
+ARG WP_PORT=9000
+EXPOSE ${WP_PORT}
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
 	ca-certificates \
