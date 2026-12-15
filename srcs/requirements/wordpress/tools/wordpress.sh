@@ -34,16 +34,14 @@ fi
 sed -i "s/^listen.*/listen = 0.0.0.0:${WP_PORT}/" /etc/php/8.2/fpm/pool.d/www.conf
 grep -q "^listen = 0.0.0.0:${WP_PORT}\$" /etc/php/8.2/fpm/pool.d/www.conf || { echo "Failed to set listen port to ${WP_PORT}" >&2; exit 1; }
 
-WP_PATH="/var/www/html"
-
+# Store ${DB_PASSWORD} in a tmp file for security reasons
 MYSQL_CNF=$(umask 077; mktemp) || exit 1
-trap 'rm -f "$MYSQL_CNF"' EXIT
-printf '[client]\npassword=%s\n' "${DB_PASSWORD}" > "$MYSQL_CNF"
-
-# Run WP-CLI as www-data.
-wp_as_www() {
-	runuser -u www-data -- wp --path="${WP_PATH}" "$@"
+cleanup() {
+	rm -f "$MYSQL_CNF"
+	unset MYSQL_CNF
 }
+trap cleanup EXIT
+printf '[client]\npassword=%s\n' "${DB_PASSWORD}" > "$MYSQL_CNF"
 
 wait_for() {
 	local attempts=30
@@ -63,8 +61,14 @@ wait_for mysqladmin --defaults-extra-file="$MYSQL_CNF" ping -h mariadb -P "${MYS
 #wait_for env MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -P "${MYSQL_PORT}" -u "${MYSQL_USER}" wordpress -e "SELECT 1"
 wait_for mysql --defaults-extra-file="$MYSQL_CNF" -h mariadb -P "${MYSQL_PORT}" -u "${MYSQL_USER}" wordpress -e "SELECT 1"
 
-rm -f "$MYSQL_CNF"
-unset MYSQL_CNF
+cleanup
+trap - EXIT
+
+# Run WP-CLI as www-data.
+WP_PATH="/var/www/html"
+wp_as_www() {
+	runuser -u www-data -- wp --path="${WP_PATH}" "$@"
+}
 
 # Ownership must be set before www-data writes into the directory
 chown -R www-data:www-data "${WP_PATH}"
@@ -93,6 +97,8 @@ else
 	echo "Skipped: WordPress already installed."
 fi
 
+unset DB_PASSWORD WP_ADMIN_PASSWORD
+
 if ! wp_as_www user get "${WP_USER}" >/dev/null 2>&1; then
 	wp_as_www user create \
 		"${WP_USER}" "user@${DOMAIN_NAME}" \
@@ -101,6 +107,8 @@ if ! wp_as_www user get "${WP_USER}" >/dev/null 2>&1; then
 else
 	echo "Skipped: Regular user already created."
 fi
+
+unset WP_USER_PASSWORD
 
 echo "Success. Starting php-fpm."
 exec php-fpm8.2 -F
