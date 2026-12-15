@@ -55,7 +55,7 @@ services:
       - db_password
       - db_root_password
     healthcheck:
-      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -P ${MYSQL_PORT} -u root -p\"$(cat /run/secrets/db_root_password)\" --silent"]
+      test: ["CMD-SHELL", "umask 077; printf '[client]\\npassword=%s\\n' \"$(cat /run/secrets/db_root_password)\" > /tmp/hc.cnf && mariadb-admin --defaults-extra-file=/tmp/hc.cnf ping -h 127.0.0.1 -P $$MYSQL_PORT -u root --silent; rc=$?; rm -f /tmp/hc.cnf; exit $rc"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -83,7 +83,7 @@ services:
       mariadb:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "bash -c ':</dev/tcp/127.0.0.1/${WP_PORT}' 2>/dev/null"]
+      test: ["CMD-SHELL", "bash -c ':</dev/tcp/127.0.0.1/$$WP_PORT' 2>/dev/null"]
       interval: 5s
       timeout: 5s
       retries: 10
