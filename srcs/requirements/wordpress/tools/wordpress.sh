@@ -29,6 +29,8 @@ if [ "${WP_PORT}" -lt 1 ] || [ "${WP_PORT}" -gt 65535 ]; then
 	echo 'WP_PORT must be between 1 and 65535' >&2
 	exit 1
 fi
+
+# Apply the configured port to php-fpm before starting it
 sed -i "s/^listen = .*/listen = 0.0.0.0:${WP_PORT}/" /etc/php/8.2/fpm/pool.d/www.conf
 
 WP_PATH="/var/www/html"

@@ -12,6 +12,8 @@ if [ "${WP_PORT}" -lt 1 ] || [ "${WP_PORT}" -gt 65535 ]; then
 	exit 1
 fi
 
+sed -i "s/set \$upstream wordpress:[0-9]*;/set \$upstream wordpress:${WP_PORT};/" /etc/nginx/sites-available/inception
+
 CERTIFICATES="/etc/nginx/ssl"
 mkdir -p "${CERTIFICATES}"
 
@@ -25,7 +27,5 @@ if [ ! -f "${CERTIFICATES}/inception.crt" ] || [ ! -f "${CERTIFICATES}/inception
 		-days	365
 	chmod 600 "${SSL_DIR}/inception.key"
 fi
-
-sed -i "s/set \$upstream wordpress:[0-9]*;/set \$upstream wordpress:${WP_PORT};/" /etc/nginx/sites-available/inception
 
 exec nginx -g "daemon off;"
