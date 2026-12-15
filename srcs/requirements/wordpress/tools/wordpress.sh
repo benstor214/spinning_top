@@ -6,6 +6,7 @@ set -euo pipefail
 : "${MYSQL_PORT:?MYSQL_PORT is not set}"
 : "${WP_ADMIN_USER:?WP_ADMIN_USER is not set}"
 : "${WP_USER:?WP_USER is not set}"
+: "${WP_PORT:?WP_PORT is not set}"
 
 DB_PASSWORD=$(tr -d '\n' < /run/secrets/db_password)
 WP_ADMIN_PASSWORD=$(tr -d '\n' < /run/secrets/wp_admin_password)
@@ -20,6 +21,15 @@ if [ "${WP_USER}" = "${WP_ADMIN_USER}" ]; then
 	echo "Denied: user must differ from super user." >&2
 	exit 1
 fi
+
+case "${WP_PORT}" in
+	''|*[!0-9]*) echo 'WP_PORT must be numeric' >&2; exit 1 ;;
+esac
+if [ "${WP_PORT}" -lt 1 ] || [ "${WP_PORT}" -gt 65535 ]; then
+	echo 'WP_PORT must be between 1 and 65535' >&2
+	exit 1
+fi
+sed -i "s/^listen = .*/listen = 0.0.0.0:${WP_PORT}/" /etc/php/8.2/fpm/pool.d/www.conf
 
 WP_PATH="/var/www/html"
 
@@ -44,15 +54,6 @@ wait_for() {
 wait_for mysqladmin ping -h mariadb -P "${MYSQL_PORT}" --silent
 #wait_for env MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -u "${MYSQL_USER}" wordpress -e "SELECT 1"
 wait_for env MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -P "${MYSQL_PORT}" -u "${MYSQL_USER}" wordpress -e "SELECT 1"
-
-# echo "Waiting..."
-# until mysqladmin ping -h mariadb --silent 2>/dev/null; do
-# 	sleep 2
-# done
-# until MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -u "${MYSQL_USER}" wordpress -e "SELECT 1" >/dev/null 2>&1; do
-# 	sleep 2
-# done
-# echo "Success."
 
 # Ownership must be set before www-data writes into the directory
 chown -R www-data:www-data "${WP_PATH}"

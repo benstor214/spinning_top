@@ -71,5 +71,4 @@ else
 	echo "Database already initialized, skipping init."
 fi
 
-#exec mariadbd --user=mysql
 exec mariadbd --user=mysql --port="${MYSQL_PORT}"
