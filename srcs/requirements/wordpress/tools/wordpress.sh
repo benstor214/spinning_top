@@ -32,9 +32,7 @@ fi
 
 # Apply the configured port to php-fpm before starting it
 sed -i "s/^listen.*/listen = 0.0.0.0:${WP_PORT}/" /etc/php/8.2/fpm/pool.d/www.conf
-
-#sed -i -E "s|^listen[[:space:]]*=.*|listen = 0.0.0.0:${WP_PORT}|" /etc/php/8.2/fpm/pool.d/www.conf
-#grep -q "^listen = 0.0.0.0:${WP_PORT}\$" /etc/php/8.2/fpm/pool.d/www.conf || { echo "Failed to set listen port to ${WP_PORT}" >&2; exit 1; }
+grep -q "^listen = 0.0.0.0:${WP_PORT}\$" /etc/php/8.2/fpm/pool.d/www.conf || { echo "Failed to set listen port to ${WP_PORT}" >&2; exit 1; }
 
 WP_PATH="/var/www/html"
 

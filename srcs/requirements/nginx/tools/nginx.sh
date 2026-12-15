@@ -12,7 +12,9 @@ if [ "${WP_PORT}" -lt 1 ] || [ "${WP_PORT}" -gt 65535 ]; then
 	exit 1
 fi
 
-sed -i "s/set \$upstream wordpress:[0-9]*;/set \$upstream wordpress:${WP_PORT};/" /etc/nginx/sites-available/inception
+#sed -i "s/set \$upstream wordpress:[0-9]*;/set \$upstream wordpress:${WP_PORT};/" /etc/nginx/sites-available/inception
+sed -i "s/set \$upstream.*;/set \$upstream wordpress:${WP_PORT};/" /etc/nginx/sites-available/inception
+grep -q "set \$upstream wordpress:${WP_PORT};" /etc/nginx/sites-available/inception || { echo 'Failed to set upstream port' >&2; exit 1; }
 
 CERTIFICATES="/etc/nginx/ssl"
 mkdir -p "${CERTIFICATES}"
