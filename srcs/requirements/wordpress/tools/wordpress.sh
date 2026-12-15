@@ -36,6 +36,10 @@ grep -q "^listen = 0.0.0.0:${WP_PORT}\$" /etc/php/8.2/fpm/pool.d/www.conf || { e
 
 WP_PATH="/var/www/html"
 
+MYSQL_CNF=$(umask 077; mktemp) || exit 1
+trap 'rm -f "$MYSQL_CNF"' EXIT
+printf '[client]\npassword=%s\n' "${DB_PASSWORD}" > "$MYSQL_CNF"
+
 # Run WP-CLI as www-data.
 wp_as_www() {
 	runuser -u www-data -- wp --path="${WP_PATH}" "$@"
@@ -53,11 +57,11 @@ wait_for() {
 	done
 }
 
-#wait_for mysqladmin ping -h mariadb --silent
-#wait_for mysqladmin ping -h mariadb -P "${MYSQL_PORT}" --silent
-wait_for env MYSQL_PWD="${DB_PASSWORD}" mysqladmin ping -h mariadb -P "${MYSQL_PORT}" -u "${MYSQL_USER}" --silent
-#wait_for env MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -u "${MYSQL_USER}" wordpress -e "SELECT 1"
-wait_for env MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -P "${MYSQL_PORT}" -u "${MYSQL_USER}" wordpress -e "SELECT 1"
+#wait_for env MYSQL_PWD="${DB_PASSWORD}" mysqladmin ping -h mariadb -P "${MYSQL_PORT}" -u "${MYSQL_USER}" --silent
+wait_for mysqladmin --defaults-extra-file="$MYSQL_CNF" ping -h mariadb -P "${MYSQL_PORT}" -u "${MYSQL_USER}" --silent
+
+#wait_for env MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -P "${MYSQL_PORT}" -u "${MYSQL_USER}" wordpress -e "SELECT 1"
+wait_for mysql --defaults-extra-file="$MYSQL_CNF" -h mariadb -P "${MYSQL_PORT}" -u "${MYSQL_USER}" wordpress -e "SELECT 1"
 
 # Ownership must be set before www-data writes into the directory
 chown -R www-data:www-data "${WP_PATH}"

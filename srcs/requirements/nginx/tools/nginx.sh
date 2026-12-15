@@ -30,4 +30,6 @@ if [ ! -f "${CERTIFICATES}/inception.crt" ] || [ ! -f "${CERTIFICATES}/inception
 	chmod 600 "${CERTIFICATES}/inception.key"
 fi
 
+nginx -t || { echo 'nginx configuration test failed' >&2; exit 1; }
+
 exec nginx -g "daemon off;"
