@@ -63,6 +63,9 @@ wait_for mysqladmin --defaults-extra-file="$MYSQL_CNF" ping -h mariadb -P "${MYS
 #wait_for env MYSQL_PWD="${DB_PASSWORD}" mysql -h mariadb -P "${MYSQL_PORT}" -u "${MYSQL_USER}" wordpress -e "SELECT 1"
 wait_for mysql --defaults-extra-file="$MYSQL_CNF" -h mariadb -P "${MYSQL_PORT}" -u "${MYSQL_USER}" wordpress -e "SELECT 1"
 
+rm -f "$MYSQL_CNF"
+unset MYSQL_CNF
+
 # Ownership must be set before www-data writes into the directory
 chown -R www-data:www-data "${WP_PATH}"
 
