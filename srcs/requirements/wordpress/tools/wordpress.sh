@@ -23,10 +23,9 @@ fi
 
 WP_PATH="/var/www/html"
 
-# Run WP-CLI as www-data. printf %q quotes each argument safely.
+# Run WP-CLI as www-data.
 wp_as_www() {
-	su -s /bin/sh www-data -c "cd ${WP_PATH} && wp $(printf '%q ' "$@")"
-	# runuser -u www-data -- wp --path="${WP_PATH}" "$@"
+	runuser -u www-data -- wp --path="${WP_PATH}" "$@"
 }
 
 wait_for() {
@@ -68,7 +67,6 @@ if ! wp_as_www core is-installed 2>/dev/null; then
 			--dbname=wordpress \
 			--dbuser="${MYSQL_USER}" \
 			--dbpass="${DB_PASSWORD}" \
-			#--dbhost=mariadb
 			--dbhost="mariadb:${MYSQL_PORT}"
 	fi
 
